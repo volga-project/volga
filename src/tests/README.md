@@ -4,12 +4,13 @@ Profiled suite tests live under `src/tests/` and compile only with `cargo test -
 
 ## Layout
 
-| Directory | Purpose |
-|---|---|
-| `inprocess/` | Local harness tests (gRPC workers, cluster harness, transport matrix, SQL) |
-| `docker/` | Docker / testcontainers tests — always `#[ignore]` |
-| `kube/` | Kind / Kubernetes tests — always `#[ignore]` |
-| `support/` | Shared runners, launch specs, cluster harness (not test entrypoints) |
+| Directory        | Purpose                                                                                                                                                                            |
+|------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `inprocess/`     | Local harness tests (gRPC workers, cluster harness, transport matrix, SQL)                                                                                                         |
+| `docker/`        | Docker / testcontainers tests — always `#[ignore]`                                                                                                                                 |
+| `kube/`          | Kind / Kubernetes tests — always `#[ignore]`                                                                                                                                       |
+| `support/`       | Shared runners, launch specs, cluster harness (not test entrypoints)                                                                                                               |
+| `sqllogictests/` | SQL correctness runner + `.slt` files. Separate `harness = false` test binary (`cargo test --test sqllogictests`, `scripts/test correctness`), **not** part of `cargo test --lib`. |
 
 ## Authoring rules
 
