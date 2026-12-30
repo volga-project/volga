@@ -1,5 +1,6 @@
 use crate::common::message::Message;
 use crate::runtime::functions::function_trait::FunctionTrait;
+use crate::runtime::functions::sink::collect::CollectSinkFunction;
 use crate::runtime::functions::sink::count::CountSinkFunction;
 use crate::runtime::functions::sink::in_memory_storage_sink::InMemoryStorageSinkFunction;
 use crate::runtime::functions::sink::parquet::ParquetSinkFunction;
@@ -27,6 +28,7 @@ pub enum SinkFunction {
     Request(RequestSinkFunction),
     Parquet(ParquetSinkFunction),
     Count(CountSinkFunction),
+    Collect(CollectSinkFunction),
 }
 
 impl fmt::Display for SinkFunction {
@@ -36,6 +38,7 @@ impl fmt::Display for SinkFunction {
             SinkFunction::Request(_) => write!(f, "Request"),
             SinkFunction::Parquet(_) => write!(f, "Parquet"),
             SinkFunction::Count(_) => write!(f, "Count"),
+            SinkFunction::Collect(_) => write!(f, "Collect"),
         }
     }
 }
@@ -48,6 +51,7 @@ impl SinkFunctionTrait for SinkFunction {
             SinkFunction::Request(f) => f.sink(message).await,
             SinkFunction::Parquet(f) => f.sink(message).await,
             SinkFunction::Count(f) => f.sink(message).await,
+            SinkFunction::Collect(f) => f.sink(message).await,
         }
     }
 
@@ -57,6 +61,7 @@ impl SinkFunctionTrait for SinkFunction {
             SinkFunction::Request(f) => f.flush().await,
             SinkFunction::Parquet(f) => f.flush().await,
             SinkFunction::Count(f) => f.flush().await,
+            SinkFunction::Collect(f) => f.flush().await,
         }
     }
 }
@@ -69,6 +74,7 @@ impl FunctionTrait for SinkFunction {
             SinkFunction::Request(f) => f.open(context).await,
             SinkFunction::Parquet(f) => f.open(context).await,
             SinkFunction::Count(f) => f.open(context).await,
+            SinkFunction::Collect(f) => f.open(context).await,
         }
     }
 
@@ -78,6 +84,7 @@ impl FunctionTrait for SinkFunction {
             SinkFunction::Request(f) => f.close().await,
             SinkFunction::Parquet(f) => f.close().await,
             SinkFunction::Count(f) => f.close().await,
+            SinkFunction::Collect(f) => f.close().await,
         }
     }
 
@@ -104,5 +111,8 @@ pub fn create_sink_function(config: SinkConfig) -> SinkFunction {
             SinkFunction::Parquet(ParquetSinkFunction::new(config))
         }
         SinkConfig::CountSinkConfig => SinkFunction::Count(CountSinkFunction::new()),
+        SinkConfig::CollectSinkConfig(handle) => {
+            SinkFunction::Collect(CollectSinkFunction::new(handle))
+        }
     }
 }

@@ -14,6 +14,10 @@ DOCKER_FILTER='test(/tests::docker::/)'
 KUBE_FILTER='test(/tests::kube::/)'
 BENCHMARK_FILTER='test(/benchmark/)'
 UNIT_FILTER="not ($INPROCESS_FILTER | $DOCKER_FILTER | $KUBE_FILTER | $BENCHMARK_FILTER)"
+# SQL correctness (.slt files) live in a separate harness=false test binary.
+CORRECTNESS_FILTER='all()'
+# Cargo target selection for run_suite (lib suites by default).
+cargo_target_args=(--lib)
 
 profile="${1:-unit}"
 if [[ $# -gt 0 ]]; then
@@ -91,7 +95,7 @@ run_suite() {
   # final-status-level=fail: compact fail list at end of each suite without dumping all passes.
   set +e
   cargo nextest run \
-    --lib \
+    "${cargo_target_args[@]}" \
     --profile "$nex_profile" \
     --build-jobs "$build_jobs" \
     --test-threads "$jobs" \
@@ -180,8 +184,14 @@ case "$profile" in
   benchmark)
     run_suite benchmark "${jobs_override:-1}" all "$BENCHMARK_FILTER"
     ;;
+  correctness)
+    # SQL correctness tests (src/tests/sqllogictests/slt/**/*.slt), one nextest test per file.
+    # Separate, manually triggered suite for now (not part of default/all).
+    cargo_target_args=(--test sqllogictests)
+    run_suite correctness "${jobs_override:-${VOLGA_TEST_CORRECTNESS_JOBS:-$(cpu_count)}}" default "${filter_override:-$CORRECTNESS_FILTER}" correctness
+    ;;
   *)
-    echo "usage: scripts/test {unit|inprocess|default|all|docker|kube|stress|benchmark} [--jobs N] [--build-jobs N] [--retries N] [--filter EXPR] [--nextest-profile NAME] [--keep-going]" >&2
+    echo "usage: scripts/test {unit|inprocess|default|all|docker|kube|stress|benchmark|correctness} [--jobs N] [--build-jobs N] [--retries N] [--filter EXPR] [--nextest-profile NAME] [--keep-going]" >&2
     exit 2
     ;;
 esac
