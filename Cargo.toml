@@ -49,7 +49,7 @@ path = "src/bin/volga-bench.rs"
 
 [[test]]
 name = "sqllogictests"
-path = "tests/sqllogictests/main.rs"
+path = "src/tests/sqllogictests/main.rs"
 harness = false
 
 [build-dependencies]
