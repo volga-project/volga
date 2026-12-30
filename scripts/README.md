@@ -14,16 +14,17 @@ scripts/test all
 
 ## Profiles
 
-| Profile | What it runs |
-|---|---|
-| `unit` | Fast tests with no in-process harness, Docker, or Kube |
-| `inprocess` | Local gRPC/cluster harness under `tests::inprocess`; concurrency 1; nextest profile 90s |
-| `default` | `unit` + `inprocess` (required PR/CI gate) |
-| `docker` | `tests::docker::` ignored tests (LocalStack, Kafka, Scylla, etc.) |
-| `kube` | `tests::kube::` ignored tests on Kind |
-| `all` | `default` + `docker` + `kube` |
-| `benchmark` | Benchmark filter |
-| `stress` | Repeat a suite or selected tests; see below |
+| Profile       | What it runs                                                                            |
+|---------------|-----------------------------------------------------------------------------------------|
+| `unit`        | Fast tests with no in-process harness, Docker, or Kube                                  |
+| `inprocess`   | Local gRPC/cluster harness under `tests::inprocess`; concurrency 1; nextest profile 90s |
+| `default`     | `unit` + `inprocess` (required PR/CI gate)                                              |
+| `docker`      | `tests::docker::` ignored tests (LocalStack, Kafka, Scylla, etc.)                       |
+| `kube`        | `tests::kube::` ignored tests on Kind                                                   |
+| `all`         | `default` + `docker` + `kube`                                                           |
+| `benchmark`   | Benchmark filter                                                                        |
+| `correctness` | SQL correctness `.slt` files (`tests/slt`, `--test sqllogictests`)                      |
+| `stress`      | Repeat a suite or selected tests; see below                                             |
 
 CI runs `default` as the required job, plus parallel non-blocking `docker` and
 `kube` jobs on PRs. Scheduled runs alternate **inproc** and **kube** stress

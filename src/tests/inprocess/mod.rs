@@ -6,5 +6,4 @@ pub(crate) mod watermark_streaming;
 mod worker;
 mod word_count;
 
-pub mod sql;
 pub mod transport;

@@ -1,0 +1,63 @@
+# Basic projection tests (migrated from src/tests/inprocess/sql/queries.rs).
+
+statement ok
+CREATE TABLE test_table (id INT NOT NULL, name VARCHAR NOT NULL, value DOUBLE NOT NULL);
+
+statement ok
+INSERT INTO test_table VALUES (1, 'alice', 10.0), (2, 'bob', 20.0), (3, 'charlie', 30.0);
+
+statement ok
+INSERT INTO test_table VALUES (4, 'alice', 15.0), (5, 'bob', 25.0), (6, 'alice', 35.0);
+
+# select_all
+query ITR rowsort
+SELECT * FROM test_table
+----
+1 alice 10
+2 bob 20
+3 charlie 30
+4 alice 15
+5 bob 25
+6 alice 35
+
+# select_columns
+query TR rowsort
+SELECT name, value FROM test_table
+----
+alice 10
+alice 15
+alice 35
+bob 20
+bob 25
+charlie 30
+
+# select_computed
+query ITR rowsort
+SELECT id, name, value * 2 as computed_value FROM test_table
+----
+1 alice 20
+2 bob 40
+3 charlie 60
+4 alice 30
+5 bob 50
+6 alice 70
+
+# select_case_when
+query ITB rowsort
+SELECT id, name, CASE WHEN value > 20.0 THEN true ELSE false END as is_active FROM test_table
+----
+1 alice false
+2 bob false
+3 charlie true
+4 alice false
+5 bob true
+6 alice true
+
+# aliases
+query ITR rowsort
+SELECT t.id as user_id, t.name as user_name, t.value as score FROM test_table as t WHERE t.value > 15.0
+----
+2 bob 20
+3 charlie 30
+5 bob 25
+6 alice 35

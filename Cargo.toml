@@ -47,6 +47,11 @@ path = "src/bin/generate-kube-pipeline-schema.rs"
 name = "volga-bench"
 path = "src/bin/volga-bench.rs"
 
+[[test]]
+name = "sqllogictests"
+path = "src/tests/sqllogictests/main.rs"
+harness = false
+
 [build-dependencies]
 tonic-build = "0.12"
 
@@ -110,6 +115,8 @@ scylla = "1.0"
 tower = "0.5"
 http-body-util = "0.1"
 testcontainers = "0.15"
+sqllogictest = "0.29"
+libtest-mimic = "0.8"
 
 [build]
 rustflags = ["--cfg", "tokio_unstable"]

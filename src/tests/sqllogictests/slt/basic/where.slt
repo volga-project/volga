@@ -1,0 +1,75 @@
+# WHERE clause tests (migrated from src/tests/inprocess/sql/queries.rs).
+
+statement ok
+CREATE TABLE test_table (id INT NOT NULL, name VARCHAR NOT NULL, value DOUBLE NOT NULL);
+
+statement ok
+INSERT INTO test_table VALUES (1, 'alice', 10.0), (2, 'bob', 20.0), (3, 'charlie', 30.0);
+
+statement ok
+INSERT INTO test_table VALUES (4, 'alice', 15.0), (5, 'bob', 25.0), (6, 'alice', 35.0);
+
+# where_string
+query ITR rowsort
+SELECT * FROM test_table WHERE name = 'alice'
+----
+1 alice 10
+4 alice 15
+6 alice 35
+
+# where_numeric
+query ITR rowsort
+SELECT * FROM test_table WHERE value > 20.0
+----
+3 charlie 30
+5 bob 25
+6 alice 35
+
+# where_and
+query ITR rowsort
+SELECT * FROM test_table WHERE value > 15.0 AND name != 'charlie'
+----
+2 bob 20
+5 bob 25
+6 alice 35
+
+# where_or
+query ITR rowsort
+SELECT * FROM test_table WHERE name = 'alice' OR value < 15.0
+----
+1 alice 10
+4 alice 15
+6 alice 35
+
+# where_in
+query ITR rowsort
+SELECT * FROM test_table WHERE name IN ('alice', 'charlie')
+----
+1 alice 10
+3 charlie 30
+4 alice 15
+6 alice 35
+
+# where_between
+query ITR rowsort
+SELECT * FROM test_table WHERE value BETWEEN 15.0 AND 25.0
+----
+2 bob 20
+4 alice 15
+5 bob 25
+
+# where_like
+query ITR rowsort
+SELECT * FROM test_table WHERE name LIKE 'a%'
+----
+1 alice 10
+4 alice 15
+6 alice 35
+
+# where_complex
+query ITR rowsort
+SELECT * FROM test_table WHERE (name = 'alice' AND value > 10.0) OR (name = 'bob' AND value < 25.0)
+----
+2 bob 20
+4 alice 15
+6 alice 35

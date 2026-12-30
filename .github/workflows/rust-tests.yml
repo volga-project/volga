@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       profile:
-        description: "Test profile (default=unit+inprocess; all=default+docker+kube; kube-stress / inproc-stress)"
+        description: "Test profile (default=unit+inprocess; all=default+docker+kube; kube-stress / inproc-stress; correctness=SQL .slt suite)"
         type: choice
         options:
           - default
@@ -22,6 +22,7 @@ on:
           - all
           - kube-stress
           - inproc-stress
+          - correctness
         default: default
       stress_test:
         description: "Exact test name for inproc-stress / kube-stress (kube: test_kube_*; empty or schedule → all kube tests)"
@@ -80,6 +81,32 @@ jobs:
           cache-on-failure: true
       - run: scripts/test "$TEST_PROFILE"
 
+  # SQL correctness (.slt) suite. Manual only for now (workflow_dispatch profile=correctness).
+  correctness-tests:
+    if: github.event_name == 'workflow_dispatch' && inputs.profile == 'correctness'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            cmake \
+            pkg-config \
+            protobuf-compiler \
+            libprotobuf-dev \
+            libcurl4-openssl-dev \
+            libssl-dev \
+            libsasl2-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: taiki-e/install-action@nextest
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+      - run: scripts/test correctness
   # Parallel, non-blocking (does not fail the workflow).
   # PR/push (full suite) or dispatch: docker | all.
   docker-tests:

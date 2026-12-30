@@ -2,7 +2,8 @@ use crate::{
     common::Message,
     runtime::{
         functions::sink::{
-            parquet::ParquetSinkConfig, sink_function::create_sink_function, SinkFunction,
+            collect::CollectSinkHandle, parquet::ParquetSinkConfig,
+            sink_function::create_sink_function, SinkFunction,
             SinkFunctionTrait,
         },
         operators::operator::{
@@ -23,6 +24,8 @@ pub enum SinkConfig {
     RequestSinkConfig,
     ParquetSinkConfig(ParquetSinkConfig),
     CountSinkConfig,
+    /// In-process sink appending output batches to a shared buffer (tests only).
+    CollectSinkConfig(CollectSinkHandle),
 }
 
 impl SinkConfig {
@@ -51,6 +54,7 @@ impl std::fmt::Display for SinkConfig {
             SinkConfig::RequestSinkConfig => write!(f, "Request"),
             SinkConfig::ParquetSinkConfig(_) => write!(f, "Parquet"),
             SinkConfig::CountSinkConfig => write!(f, "Count"),
+            SinkConfig::CollectSinkConfig(_) => write!(f, "Collect"),
         }
     }
 }

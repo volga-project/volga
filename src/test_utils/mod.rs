@@ -9,7 +9,7 @@ pub mod launch_specs;
 pub mod many_to_many_harness;
 #[cfg(test)]
 pub mod parquet;
-#[cfg(test)]
+// TODO: confirm if it's ok? - `sqllogictests` target is a separate test binary.
 pub mod pipeline_exec;
 pub mod recovery;
 #[cfg(test)]

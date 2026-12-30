@@ -1,0 +1,50 @@
+# GROUP BY tests (migrated from src/tests/inprocess/sql/queries.rs).
+# Input is bounded and followed by a MAX watermark, so each group emits its final value.
+
+statement ok
+CREATE TABLE test_table (id INT NOT NULL, name VARCHAR NOT NULL, value DOUBLE NOT NULL);
+
+statement ok
+INSERT INTO test_table VALUES (1, 'alice', 10.0), (2, 'bob', 20.0), (3, 'charlie', 30.0);
+
+statement ok
+INSERT INTO test_table VALUES (4, 'alice', 15.0), (5, 'bob', 25.0), (6, 'alice', 35.0);
+
+# group_by_count
+query TI rowsort
+SELECT name, COUNT(*) as count FROM test_table GROUP BY name
+----
+alice 3
+bob 2
+charlie 1
+
+# group_by_sum
+query TR rowsort
+SELECT name, SUM(value) as sum FROM test_table GROUP BY name
+----
+alice 60
+bob 45
+charlie 30
+
+# group_by_avg
+query TR rowsort
+SELECT name, AVG(value) as avg FROM test_table GROUP BY name
+----
+alice 20
+bob 22.5
+charlie 30
+
+# group_by_min_max
+query TRR rowsort
+SELECT name, MIN(value) as min, MAX(value) as max FROM test_table GROUP BY name
+----
+alice 10 35
+bob 20 25
+charlie 30 30
+
+# group_by_having
+query TI rowsort
+SELECT name, COUNT(*) as count FROM test_table GROUP BY name HAVING COUNT(*) > 1
+----
+alice 3
+bob 2
